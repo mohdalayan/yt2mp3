@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محوّل يوتيوب إلى MP3</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --card-2: #202432;
+      --border: #2b3042;
+      --text: #f3f5f9;
+      --muted: #9aa3b8;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --success: #22c55e;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1b1f2e 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 660px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    input[type="url"] {
+      flex: 1;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      font-size: 15px;
+      outline: none;
+      direction: ltr;
+      text-align: left;
+      transition: border-color 0.2s;
+    }
+
+    input[type="url"]:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      border: none;
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--muted);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      padding: 14px;
+      font-size: 16px;
+      margin-top: 6px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-download {
+      width: 100%;
+      background: var(--success);
+      color: #052e16;
+      padding: 14px;
+      font-size: 16px;
+      margin-top: 14px;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+      border-radius: var(--radius);
+      font-weight: 700;
+    }
+
+    .btn-download:hover {
+      filter: brightness(1.06);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .option-label {
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .option-hint {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .quality-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #363c52;
+      transition: 0.2s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider { background: var(--accent); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    .preview {
+      display: none;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 18px;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .preview.show { display: flex; }
+
+    .preview img {
+      width: 120px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #0f1117;
+      flex-shrink: 0;
+    }
+
+    .preview-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .preview-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preview-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .status-box {
+      display: none;
+      margin-top: 18px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .status-box.show { display: block; }
+
+    .status-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #11141d;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ef4444, #f97316);
+      transition: width 0.25s ease;
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 14px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .error-box.show { display: block; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="badge">YouTube → MP3</div>
+      <h1>محوّل يوتيوب إلى MP3</h1>
+      <p class="subtitle">يدعم الفيديوهات الفردية، قوائم التشغيل، اختيار الجودة، وتضمين صورة الفيديو</p>
+    </header>
+
+    <div class="input-group">
+      <input id="urlInput" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
+      <button id="previewBtn" class="btn-secondary" type="button">معاينة</button>
+    </div>
+
+    <section id="previewCard" class="preview">
+      <img id="previewThumb" src="" alt="صورة الفيديو" />
+      <div class="preview-meta">
+        <div id="previewTitle" class="preview-title"></div>
+        <div id="previewSub" class="preview-sub"></div>
+      </div>
+    </section>
+
+    <section class="options-grid">
+      <div class="option-row">
+        <div>
+          <span class="option-label">جودة الصوت</span>
+          <span class="option-hint">كلما ارتفع الرقم زادت الجودة وحجم الملف</span>
+        </div>
+        <div class="quality-pills" id="qualityPills">
+          <button type="button" class="pill" data-q="128">128 kbps</button>
+          <button type="button" class="pill active" data-q="192">192 kbps</button>
+          <button type="button" class="pill" data-q="256">256 kbps</button>
+          <button type="button" class="pill" data-q="320">320 kbps</button>
+        </div>
+      </div>
+
+      <div class="option-row">
+        <div>
+          <span class="option-label">تحميل قائمة التشغيل كاملة</span>
+          <span class="option-hint">إذا كان الرابط لقائمة تشغيل، يتم ضغط جميع المقاطع في ملف ZIP</span>
+        </div>
+        <label class="switch">
+          <input id="playlistToggle" type="checkbox" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="option-row">
+        <div>
+          <span class="option-label">تضمين الصورة وبيانات القناة (Metadata)</span>
+          <span class="option-hint">إضافة غلاف الفيديو واسم القناة داخل ملف الـ MP3</span>
+        </div>
+        <label class="switch">
+          <input id="metadataToggle" type="checkbox" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <button id="convertBtn" class="btn-primary" type="button">تحويل إلى MP3</button>
+
+    <div id="errorBox" class="error-box"></div>
+
+    <section id="statusBox" class="status-box">
+      <div class="status-header">
+        <span id="statusMessage">جاري التحضير...</span>
+        <span id="statusPercent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <a id="downloadLink" class="btn-download" href="#" style="display:none;">تحميل الملف</a>
+    </section>
+  </main>
+
+  <script>
+    let selectedQuality = "192";
+    let pollTimer = null;
+
+    const urlInput = document.getElementById("urlInput");
+    const previewBtn = document.getElementById("previewBtn");
+    const convertBtn = document.getElementById("convertBtn");
+    const previewCard = document.getElementById("previewCard");
+    const previewThumb = document.getElementById("previewThumb");
+    const previewTitle = document.getElementById("previewTitle");
+    const previewSub = document.getElementById("previewSub");
+    const playlistToggle = document.getElementById("playlistToggle");
+    const metadataToggle = document.getElementById("metadataToggle");
+    const statusBox = document.getElementById("statusBox");
+    const statusMessage = document.getElementById("statusMessage");
+    const statusPercent = document.getElementById("statusPercent");
+    const progressFill = document.getElementById("progressFill");
+    const downloadLink = document.getElementById("downloadLink");
+    const errorBox = document.getElementById("errorBox");
+
+    document.querySelectorAll("#qualityPills .pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#qualityPills .pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedQuality = btn.dataset.q;
+      });
+    });
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.add("show");
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.classList.remove("show");
+    }
+
+    function formatDuration(sec) {
+      if (!sec && sec !== 0) return "";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    previewBtn.addEventListener("click", async () => {
+      const url = urlInput.value.trim();
+      if (!url) return showError("الرجاء إدخال رابط يوتيوب أولاً.");
+      clearError();
+      previewBtn.disabled = true;
+      previewBtn.textContent = "جاري الفحص...";
+
+      try {
+        const res = await fetch("/api/info", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "تعذّر جلب معلومات الرابط.");
+
+        previewThumb.src = data.thumbnail || "";
+        previewTitle.textContent = data.title || "بدون عنوان";
+        if (data.is_playlist) {
+          previewSub.textContent = `قائمة تشغيل • ${data.count} مقطع${data.channel ? " • " + data.channel : ""}`;
+        } else {
+          const dur = formatDuration(data.duration);
+          previewSub.textContent = `${data.channel || "YouTube"}${dur ? " • " + dur : ""}`;
+        }
+        previewCard.classList.add("show");
+      } catch (err) {
+        showError(err.message);
+        previewCard.classList.remove("show");
+      } finally {
+        previewBtn.disabled = false;
+        previewBtn.textContent = "معاينة";
+      }
+    });
+
+    convertBtn.addEventListener("click", async () => {
+      const url = urlInput.value.trim();
+      if (!url) return showError("الرجاء إدخال رابط يوتيوب أولاً.");
+
+      clearError();
+      if (pollTimer) clearInterval(pollTimer);
+      downloadLink.style.display = "none";
+      statusBox.classList.add("show");
+      statusMessage.textContent = "جاري بدء التحويل...";
+      statusPercent.textContent = "0%";
+      progressFill.style.width = "0%";
+      convertBtn.disabled = true;
+
+      try {
+        const res = await fetch("/api/convert", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url,
+            quality: selectedQuality,
+            embed_metadata: metadataToggle.checked,
+            allow_playlist: playlistToggle.checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "فشل بدء التحويل.");
+
+        const jobId = data.job_id;
+        pollTimer = setInterval(async () => {
+          try {
+            const stRes = await fetch(`/api/status/${jobId}`);
+            const st = await stRes.json();
+            if (!stRes.ok) throw new Error(st.detail || "تعذّر متابعة الحالة.");
+
+            statusMessage.textContent = st.message || "";
+            statusPercent.textContent = `${st.progress || 0}%`;
+            progressFill.style.width = `${st.progress || 0}%`;
+
+            if (st.status === "done") {
+              clearInterval(pollTimer);
+              convertBtn.disabled = false;
+              downloadLink.href = `/api/download/${jobId}`;
+              downloadLink.textContent = st.filename?.endsWith(".zip")
+                ? `تحميل القائمة (${st.file_count} ملفات ZIP)`
+                : `تحميل ${st.filename || "ملف MP3"}`;
+              downloadLink.style.display = "block";
+            } else if (st.status === "error") {
+              clearInterval(pollTimer);
+              convertBtn.disabled = false;
+              showError(st.error || "حدث خطأ أثناء التحويل.");
+            }
+          } catch (pollErr) {
+            clearInterval(pollTimer);
+            convertBtn.disabled = false;
+            showError(pollErr.message);
+          }
+        }, 1000);
+      } catch (err) {
+        convertBtn.disabled = false;
+        showError(err.message);
+      }
+    });
+  </script>
+</body>
+</html>
