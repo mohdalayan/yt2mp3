@@ -2,6 +2,8 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+vendor/
+.firebaserc
 .env
 *.mp3
 *.zip

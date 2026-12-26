@@ -36,8 +36,7 @@ class InfoRequest(BaseModel):
 class ConvertRequest(BaseModel):
     url: str = Field(..., min_length=5)
     quality: str = Field(default="192", pattern="^(128|192|256|320)$")
-    embed_metadata: bool = True
-    allow_playlist: bool = True
+    allow_playlist: bool = False
 
 
 def sanitize_filename(name: str, max_len: int = 120) -> str:
@@ -171,23 +170,31 @@ def run_conversion_job(job_id: str, req: ConvertRequest, job_dir: Path) -> None:
                 "key": "FFmpegExtractAudio",
                 "preferredcodec": "mp3",
                 "preferredquality": req.quality,
-            }
+            },
+            {"key": "FFmpegMetadata", "add_metadata": True},
         ]
-        if req.embed_metadata:
-            postprocessors.append({"key": "FFmpegMetadata", "add_metadata": True})
-            postprocessors.append({"key": "EmbedThumbnail", "already_have_thumbnail": False})
+
+        ffmpeg_path = shutil.which("ffmpeg")
+        if not ffmpeg_path:
+            try:
+                import imageio_ffmpeg
+                ffmpeg_path = imageio_ffmpeg.get_ffmpeg_exe()
+            except Exception:
+                ffmpeg_path = None
 
         ydl_opts: Dict[str, Any] = {
             "format": "bestaudio/best",
             "outtmpl": str(job_dir / "%(title).120B.%(ext)s"),
             "noplaylist": not req.allow_playlist,
-            "writethumbnail": req.embed_metadata,
+            "writethumbnail": False,
             "postprocessors": postprocessors,
             "progress_hooks": [progress_hook],
             "quiet": True,
             "no_warnings": True,
             "ignoreerrors": req.allow_playlist,
         }
+        if ffmpeg_path:
+            ydl_opts["ffmpeg_location"] = ffmpeg_path
 
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(req.url.strip(), download=True)

@@ -170,7 +170,18 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+    }
+
+    .option-row.quality-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .option-text {
+      flex: 1;
+      min-width: 0;
     }
 
     .option-label {
@@ -184,22 +195,38 @@
       color: var(--muted);
       display: block;
       margin-top: 2px;
+      line-height: 1.45;
     }
 
     .quality-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .mode-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .mode-pills .pill {
+      direction: rtl;
     }
 
     .pill {
       background: var(--card);
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 7px 12px;
+      padding: 9px 6px;
       border-radius: 10px;
       font-size: 13px;
       cursor: pointer;
+      direction: ltr;
+      text-align: center;
+      white-space: nowrap;
     }
 
     .pill.active {
@@ -283,6 +310,56 @@
       color: var(--muted);
     }
 
+    @media (max-width: 520px) {
+      body {
+        padding: 12px;
+        align-items: flex-start;
+      }
+
+      .container {
+        padding: 20px 16px;
+        border-radius: 16px;
+      }
+
+      h1 {
+        font-size: 22px;
+      }
+
+      .subtitle {
+        font-size: 13px;
+      }
+
+      .input-group {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      input[type="url"],
+      .btn-secondary {
+        width: 100%;
+      }
+
+      .quality-pills {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .preview {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .preview img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+      }
+
+      .preview-title {
+        white-space: normal;
+        line-height: 1.4;
+      }
+    }
+
     .status-box {
       display: none;
       margin-top: 18px;
@@ -353,10 +430,21 @@
     </section>
 
     <section class="options-grid">
-      <div class="option-row">
-        <div>
+      <div class="option-row quality-row">
+        <div class="option-text">
+          <span class="option-label">نوع التحميل</span>
+          <span class="option-hint">اختر بين تحميل فيديو واحد أو قائمة تشغيل كاملة (ZIP)</span>
+        </div>
+        <div class="mode-pills" id="modePills">
+          <button type="button" class="pill active" data-mode="single">فيديو فردي</button>
+          <button type="button" class="pill" data-mode="playlist">قائمة تشغيل (Playlist)</button>
+        </div>
+      </div>
+
+      <div class="option-row quality-row">
+        <div class="option-text">
           <span class="option-label">جودة الصوت</span>
-          <span class="option-hint">كلما ارتفع الرقم زادت الجودة وحجم الملف</span>
+          <span class="option-hint">يتم حفظ الملف تلقائياً بنفس اسم الفيديو</span>
         </div>
         <div class="quality-pills" id="qualityPills">
           <button type="button" class="pill" data-q="128">128 kbps</button>
@@ -364,28 +452,6 @@
           <button type="button" class="pill" data-q="256">256 kbps</button>
           <button type="button" class="pill" data-q="320">320 kbps</button>
         </div>
-      </div>
-
-      <div class="option-row">
-        <div>
-          <span class="option-label">تحميل قائمة التشغيل كاملة</span>
-          <span class="option-hint">إذا كان الرابط لقائمة تشغيل، يتم ضغط جميع المقاطع في ملف ZIP</span>
-        </div>
-        <label class="switch">
-          <input id="playlistToggle" type="checkbox" checked />
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <div class="option-row">
-        <div>
-          <span class="option-label">تضمين الصورة وبيانات القناة (Metadata)</span>
-          <span class="option-hint">إضافة غلاف الفيديو واسم القناة داخل ملف الـ MP3</span>
-        </div>
-        <label class="switch">
-          <input id="metadataToggle" type="checkbox" checked />
-          <span class="slider"></span>
-        </label>
       </div>
     </section>
 
@@ -407,6 +473,7 @@
 
   <script>
     let selectedQuality = "192";
+    let selectedMode = "single";
     let pollTimer = null;
 
     const urlInput = document.getElementById("urlInput");
@@ -416,14 +483,20 @@
     const previewThumb = document.getElementById("previewThumb");
     const previewTitle = document.getElementById("previewTitle");
     const previewSub = document.getElementById("previewSub");
-    const playlistToggle = document.getElementById("playlistToggle");
-    const metadataToggle = document.getElementById("metadataToggle");
     const statusBox = document.getElementById("statusBox");
     const statusMessage = document.getElementById("statusMessage");
     const statusPercent = document.getElementById("statusPercent");
     const progressFill = document.getElementById("progressFill");
     const downloadLink = document.getElementById("downloadLink");
     const errorBox = document.getElementById("errorBox");
+
+    document.querySelectorAll("#modePills .pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#modePills .pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedMode = btn.dataset.mode;
+      });
+    });
 
     document.querySelectorAll("#qualityPills .pill").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -504,8 +577,7 @@
           body: JSON.stringify({
             url,
             quality: selectedQuality,
-            embed_metadata: metadataToggle.checked,
-            allow_playlist: playlistToggle.checked,
+            allow_playlist: selectedMode === "playlist",
           }),
         });
         const data = await res.json();
