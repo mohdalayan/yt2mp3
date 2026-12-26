@@ -144,6 +144,17 @@ class MainActivity : AppCompatActivity() {
                 withContext(Dispatchers.IO) {
                     YoutubeDL.getInstance().init(application)
                     FFmpeg.getInstance().init(application)
+                    runOnUiThread {
+                        convertBtn.text = "جاري تحديث محرّك يوتيوب..."
+                    }
+                    try {
+                        YoutubeDL.getInstance().updateYoutubeDL(
+                            application,
+                            YoutubeDL.UpdateChannel._STABLE
+                        )
+                    } catch (_: Exception) {
+                        // Continue with bundled yt-dlp if offline
+                    }
                 }
                 isEngineReady = true
                 convertBtn.isEnabled = true
